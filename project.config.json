@@ -1,0 +1,10 @@
+{
+  "description": "同词相遇 · 双人联想小游戏",
+  "miniprogramRoot": "miniprogram/",
+  "cloudfunctionRoot": "cloudfunctions/",
+  "appid": "touristappid",
+  "projectname": "word-meet",
+  "compileType": "miniprogram",
+  "setting": { "es6": true, "enhance": true, "postcss": true, "minified": true },
+  "libVersion": "latest"
+}

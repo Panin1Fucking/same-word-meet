@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: word-meet
+    runtime: node
+    plan: free
+    buildCommand: node --check preview/server.js
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: HOST
+        value: 0.0.0.0

@@ -1,0 +1,51 @@
+<view class="page">
+  <view class="brand">WORD MEET · 双人联想</view>
+  <view class="title">同词相遇<text class="dot">。</text></view>
+  <view class="subtitle">从两个不同的念头，走向同一个词。</view>
+
+  <block wx:if="{{!room}}">
+    <view class="illustration"><view class="bubble one">海浪</view><view class="bridge">···</view><view class="bubble two">晚风</view></view>
+    <view class="panel">
+      <view class="section">开启一场默契实验</view>
+      <view class="label">开局主题 · 可留空，自由联想</view>
+      <input class="field" placeholder="例如：夏天、旅行、小时候" maxlength="20" value="{{theme}}" bindinput="onTheme" />
+      <view class="label">每轮倒计时</view>
+      <view class="options"><button wx:for="{{timers}}" wx:key="value" class="chip {{seconds === item.value ? 'selected' : ''}}" data-value="{{item.value}}" bindtap="onTimer">{{item.label}}</button></view>
+      <button class="primary" loading="{{busy}}" disabled="{{busy}}" bindtap="createRoom">创建双人房间 ↗</button>
+      <view class="divider">已有朋友在等你？</view>
+      <view class="join"><input class="field code" placeholder="输入 6 位房间码" maxlength="6" value="{{joinCode}}" bindinput="onCode" /><button class="secondary" disabled="{{busy}}" bindtap="joinRoom">加入</button></view>
+    </view>
+    <view class="rules">各写一个词 → 一起揭晓 → 沿着两个词继续联想<view>直到你们写出同一个词，就相遇了。</view></view>
+  </block>
+
+  <block wx:else>
+    <view class="roomline"><text>房间 {{room.code}}</text><text>{{room.players}} / 2 人 · {{room.seconds ? room.seconds + ' 秒 / 轮' : '不计时'}}</text></view>
+    <view class="panel" wx:if="{{room.status === 'waiting'}}">
+      <view class="eyebrow">ONE MORE THOUGHT</view><view class="heading">等一个同频的人</view>
+      <view class="hint">{{room.theme ? '开局主题：' + room.theme : '不设主题，让想象自由发生。'}}</view>
+      <button class="primary" open-type="share">邀请好友一起玩 ↗</button>
+      <button class="textbutton" bindtap="copyCode">复制房间码</button>
+    </view>
+    <view class="panel" wx:elif="{{room.status === 'playing'}}">
+      <view class="eyebrow">ROUND {{room.round}} <text wx:if="{{room.seconds}}">· 剩余 {{remaining}} 秒</text></view>
+      <view class="heading">{{room.round === 1 ? '你的第一个念头是？' : '这两个词，让你想到什么？'}}</view>
+      <view class="clues" wx:if="{{room.history.length}}"><text>{{lastWords[0]}}</text><text class="plus">＋</text><text>{{lastWords[1]}}</text></view>
+      <view class="hint" wx:else>{{room.theme ? '围绕「' + room.theme + '」写下一个词' : '写下脑海里浮现的任意一个词'}}</view>
+      <input class="field word" placeholder="在这里，放下你的词" maxlength="20" value="{{word}}" disabled="{{room.submitted || busy}}" bindinput="onWord" confirm-type="done" bindconfirm="submitWord" />
+      <button class="primary" disabled="{{room.submitted || busy || !word}}" loading="{{busy}}" bindtap="submitWord">{{room.submitted ? '已锁定，等待另一个念头…' : '锁定这个词'}}</button>
+      <view class="privacy">{{room.opponentSubmitted ? '对方已提交，轮到你了' : '双方提交后统一揭晓，输入过程彼此不可见'}}</view>
+    </view>
+    <view class="panel result" wx:else>
+      <view class="eyebrow">{{room.status === 'success' ? 'WE MET' : 'UNTIL NEXT TIME'}}</view>
+      <view class="heading">{{room.status === 'success' ? '原来，你也想到了。' : '时间到了，下次再相遇。'}}</view>
+      <view class="match" wx:if="{{room.status === 'success'}}">{{room.match}}</view>
+      <view class="hint">{{room.status === 'success' ? '经过 ' + room.history.length + ' 轮，你们的念头终于相遇。' : '已保留双方完成的联想轨迹。'}}</view>
+      <button class="primary" bindtap="makeCard">生成相遇轨迹卡片</button>
+      <button class="secondary again" bindtap="goHome">再开一局</button>
+    </view>
+    <view class="history" wx:if="{{room.history.length}}"><view class="section">你们走过的路</view><view class="historyrow" wx:for="{{room.history}}" wx:key="round"><text class="roundnum">{{item.round &lt; 10 ? '0' : ''}}{{item.round}}</text><text>{{item.words[0]}}</text><text class="link">···</text><text>{{item.words[1]}}</text></view></view>
+    <button class="textbutton" wx:if="{{room.status === 'waiting' || room.status === 'playing'}}" bindtap="goHome">返回首页（房间仍保留）</button>
+  </block>
+  <view class="footer">两个念头，一次相遇。</view>
+  <canvas canvas-id="trail" class="canvas" style="width:600px;height:{{cardHeight}}px" />
+</view>

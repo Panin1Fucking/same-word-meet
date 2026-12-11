@@ -1,0 +1,6 @@
+{
+  "pages": ["pages/index/index"],
+  "window": { "navigationBarTitleText": "同词相遇", "navigationBarBackgroundColor": "#f6f3eb", "navigationBarTextStyle": "black", "backgroundColor": "#f6f3eb" },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}
